@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Explore — 5-Plane Depth &amp; Focus Visual Test</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Viewport Stage (Desktop: 390x844 phone frame; Mobile: full-bleed 100dvh) -->
+      <main class="stage-area">
+        <div class="phone-frame" id="phoneFrame">
+          <!-- Interactive Scene Container -->
+          <div class="scene-viewport" id="sceneViewport">
+            <div class="zoom-pan-layer" id="zoomPanLayer">
+              <!-- Plane 0: Distant Exterior (0.00) -->
+              <div class="depth-plane" data-plane="exterior" id="plane-exterior">
+                <img src="./assets/p0-exterior.webp" alt="Distant harbour exterior" draggable="false" />
+              </div>
+
+              <!-- Plane 1: Background Architecture (0.20) + Safe, Passport, Painting -->
+              <div class="depth-plane" data-plane="architecture" id="plane-architecture">
+                <img src="./assets/p1-wall.webp" alt="Office back wall" draggable="false" />
+                <img
+                  id="obj-safe-closed"
+                  src="./assets/p1-safe-closed.webp"
+                  alt="Safe closed"
+                  draggable="false"
+                />
+                <img
+                  id="obj-safe-open"
+                  src="./assets/p1-safe-open.webp"
+                  alt="Safe open"
+                  class="hidden"
+                  draggable="false"
+                />
+                <img
+                  id="obj-passport"
+                  src="./assets/p1-passport.webp"
+                  alt="Passport inside safe"
+                  class="hidden"
+                  draggable="false"
+                />
+                <img
+                  id="obj-painting-closed"
+                  src="./assets/p1-painting-closed.webp"
+                  alt="Painting closed"
+                  draggable="false"
+                />
+                <img
+                  id="obj-painting-open"
+                  src="./assets/p1-painting-open.webp"
+                  alt="Painting swung open"
+                  class="hidden"
+                  draggable="false"
+                />
+                <!-- Direct-tap hotspots anchored to Plane 1 (move with Plane 1!) -->
+                <button
+                  class="scene-hotspot"
+                  id="hs-painting"
+                  style="left: 46%; top: 16%; width: 39%; height: 22%;"
+                  title="Tap to swing painting"
+                  aria-label="Toggle painting"
+                ></button>
+                <button
+                  class="scene-hotspot hidden"
+                  id="hs-safe"
+                  style="left: 52%; top: 20%; width: 28%; height: 15%;"
+                  title="Tap to open/close safe"
+                  aria-label="Toggle safe"
+                ></button>
+              </div>
+
+              <!-- Plane 2: Primary Investigation Area (0.45 — Anchored Pivot) -->
+              <div class="depth-plane" data-plane="investigation" id="plane-investigation">
+                <img src="./assets/p2-desk.webp" alt="Detective oak desk" draggable="false" />
+                <img
+                  id="obj-envelope-closed"
+                  src="./assets/p2-envelope-closed.webp"
+                  alt="Envelope closed"
+                  draggable="false"
+                />
+                <img
+                  id="obj-envelope-open"
+                  src="./assets/p2-envelope-open.webp"
+                  alt="Envelope open"
+                  class="hidden"
+                  draggable="false"
+                />
+                <img
+                  id="obj-postcard-front"
+                  src="./assets/p2-postcard-front.webp"
+                  alt="Postcard front"
+                  draggable="false"
+                />
+                <img
+                  id="obj-postcard-back"
+                  src="./assets/p2-postcard-back.webp"
+                  alt="Postcard back"
+                  class="hidden"
+                  draggable="false"
+                />
+                <!-- Direct-tap hotspots anchored to Plane 2 (move with Plane 2!) -->
+                <button
+                  class="scene-hotspot"
+                  id="hs-envelope"
+                  style="left: 19%; top: 58%; width: 27%; height: 12%;"
+                  title="Tap to open/close envelope"
+                  aria-label="Toggle envelope"
+                ></button>
+                <button
+                  class="scene-hotspot"
+                  id="hs-postcard"
+                  style="left: 54%; top: 59%; width: 25%; height: 10%;"
+                  title="Tap to flip postcard"
+                  aria-label="Toggle postcard"
+                ></button>
+              </div>
+
+              <!-- Plane 3: Near Foreground (0.75) -->
+              <div class="depth-plane no-pointer" data-plane="nearFg" id="plane-nearFg">
+                <img src="./assets/p3-near-fg.webp" alt="Near foreground desk props" draggable="false" />
+              </div>
+
+              <!-- Plane 4: Extreme Foreground (1.00 — Asymmetrical dark blurred shapes) -->
+              <div class="depth-plane no-pointer" data-plane="extremeFg" id="plane-extremeFg">
+                <img src="./assets/p4-extreme-fg.webp" alt="Extreme foreground framing" draggable="false" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Floating HUD inside Phone Frame -->
+          <div class="phone-hud-top">
+            <button class="hud-btn active" id="btnMasterDepth">Depth: ON</button>
+            <button class="hud-btn accent" id="btnEnableTilt">Enable Tilt</button>
+            <button class="hud-btn hidden" id="btnRecenterTilt">Recenter</button>
+            <button class="hud-btn mobile-only" id="btnOpenDrawer">Controls</button>
+          </div>
+
+          <!-- Bottom Quick-State Bar inside Phone Frame -->
+          <div class="phone-hud-bottom">
+            <div class="hud-chips">
+              <button class="chip-btn" id="chipPainting">Painting: Closed</button>
+              <button class="chip-btn" id="chipSafe">Safe: Closed</button>
+              <button class="chip-btn" id="chipPassport">Passport: Off</button>
+              <button class="chip-btn" id="chipEnvelope">Envelope: Closed</button>
+              <button class="chip-btn" id="chipPostcard">Postcard: Front</button>
+            </div>
+            <div class="hud-telemetry" id="hudTelemetry">
+              Tilt: 0.00, 0.00 · Zoom: 1.00×
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Studio Control Panel (Docked right on desktop; slide-over drawer on mobile) -->
+      <aside class="control-panel" id="controlPanel">
+        <div class="panel-header">
+          <div>
+            <h1>5-Plane Depth Test</h1>
+            <p class="subtitle">Harbour Office · Pivot 0.45</p>
+          </div>
+          <div class="panel-header-actions">
+            <button class="btn small" id="btnResetDefaults">Reset</button>
+            <button class="btn small mobile-only" id="btnCloseDrawer">Done</button>
+          </div>
+        </div>
+
+        <div class="panel-scroll">
+          <!-- Master & Physics -->
+          <section class="panel-section">
+            <div class="section-title">Master &amp; Motion</div>
+
+            <div class="toggle-row">
+              <span>Depth Effect (Flat vs 2.5D)</span>
+              <input type="checkbox" id="chkMasterDepth" checked />
+            </div>
+
+            <div class="toggle-row">
+              <span>Foreground Clears on Zoom</span>
+              <input type="checkbox" id="chkFgZoomClear" checked />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Parallax Strength</span>
+                <span class="mono" id="valStrength">44 px</span>
+              </div>
+              <input type="range" id="rngStrength" min="0" max="90" step="1" value="44" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Damping (Smooth Settling)</span>
+                <span class="mono" id="valDamping">0.10</span>
+              </div>
+              <input type="range" id="rngDamping" min="0.03" max="0.30" step="0.01" value="0.10" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Pivot Plane (Zero Shift)</span>
+                <span class="mono" id="valPivot">0.45</span>
+              </div>
+              <input type="range" id="rngPivot" min="0" max="1" step="0.05" value="0.45" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Zoom (Pinch / Wheel)</span>
+                <span class="mono" id="valZoom">1.00×</span>
+              </div>
+              <input type="range" id="rngZoom" min="1" max="2.6" step="0.05" value="1" />
+            </div>
+
+            <div class="btn-row">
+              <button class="btn" id="btnResetView">Reset Zoom &amp; Pan</button>
+              <button class="btn" id="btnFocusDesk">Zoom to Desk</button>
+            </div>
+          </section>
+
+          <!-- Corner Stress Test -->
+          <section class="panel-section">
+            <div class="section-title">Corner Stress Test (Edge Check)</div>
+            <button class="btn primary full" id="btnStressSweep">
+              Run Full Perimeter Sweep
+            </button>
+            <div class="corner-grid">
+              <button class="btn small" data-corner="-1,-1">↖ Top-Left</button>
+              <button class="btn small" data-corner="1,-1">↗ Top-Right</button>
+              <button class="btn small" data-corner="-1,1">↙ Bot-Left</button>
+              <button class="btn small" data-corner="1,1">↘ Bot-Right</button>
+            </div>
+            <button class="btn small full" data-corner="0,0" style="margin-top: 6px;">
+              ● Release / Center
+            </button>
+          </section>
+
+          <!-- 5 Depth Planes -->
+          <section class="panel-section">
+            <div class="section-title">5 Depth Planes</div>
+            <div id="planesContainer" class="planes-list"></div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
