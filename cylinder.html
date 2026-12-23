@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Explore — 360° Cylindrical Room Prototype</title>
+    <link rel="stylesheet" href="./cylinder.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="stage-area">
+        <div class="phone-frame" id="phoneFrame">
+          <canvas id="glCanvas"></canvas>
+
+          <!-- Precision-projected interactive hotspots anchored to the 360° cylinder -->
+          <div class="hotspot-layer" id="hotspotLayer"></div>
+
+          <!-- Top Compass & Mode HUD -->
+          <div class="top-hud">
+            <div class="compass-pill" id="compassPill">N · Fireplace &amp; Painting</div>
+            <div class="hud-actions">
+              <button class="hud-btn active" id="btnProjection">Cylindrical</button>
+              <button class="hud-btn accent" id="btnGyro">Gyro Look</button>
+              <button class="hud-btn" id="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <!-- Inventory / Room State Pill -->
+          <div class="inventory-bar" id="inventoryBar">
+            <span class="inv-item" id="invKey">Key: Not Found</span>
+            <span class="inv-item" id="invDoor">Exit: Locked</span>
+          </div>
+
+          <!-- Bottom Wall Jump & Telemetry Bar -->
+          <div class="bottom-hud">
+            <div class="wall-jumps">
+              <button class="jump-btn" data-yaw="0.175">N · Hearth</button>
+              <button class="jump-btn" data-yaw="0.415">E · Clock</button>
+              <button class="jump-btn" data-yaw="0.620">S · Door</button>
+              <button class="jump-btn" data-yaw="0.805">W · Desk</button>
+            </div>
+            <div class="telemetry" id="telemetry">
+              Swipe to turn 360° · Pinch/Wheel to zoom · Tap glowing markers
+            </div>
+          </div>
+
+          <!-- Inspection / Interaction Sheet (returns facing exact same yaw!) -->
+          <div class="inspect-sheet hidden" id="inspectSheet">
+            <div class="inspect-card">
+              <div class="inspect-head">
+                <strong id="inspectTitle">Object</strong>
+                <button class="close-btn" id="btnCloseInspect">✕</button>
+              </div>
+              <p class="inspect-body" id="inspectBody"></p>
+              <div class="inspect-actions" id="inspectActions"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="./cylinder.js"></script>
+  </body>
+</html>
