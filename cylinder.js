@@ -388,16 +388,16 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-// Offscreen 2D canvas so persistent room state visuals composite cleanly onto the 360° cylinder
+// Offscreen 2D canvas sized to power-of-two (2048x512) for 100% WebGL 1.0 REPEAT compatibility
 const offCanvas = document.createElement('canvas');
 const offCtx = offCanvas.getContext('2d');
 let baseImage = null;
 
 function redrawRoomTexture() {
   if (!baseImage) return;
-  offCanvas.width = baseImage.naturalWidth;
-  offCanvas.height = baseImage.naturalHeight;
-  offCtx.drawImage(baseImage, 0, 0);
+  offCanvas.width = 2048;
+  offCanvas.height = 512;
+  offCtx.drawImage(baseImage, 0, 0, offCanvas.width, offCanvas.height);
 
   const w = offCanvas.width;
   const h = offCanvas.height;
