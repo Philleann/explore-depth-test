@@ -66,12 +66,12 @@ function playMechanicalClick(freq = 520, duration = 0.08) {
   }
 }
 
-// Hotspots anchored to exact (u, v) coordinates of the 4:1 Nano Banana panorama
+// Hotspots anchored to exact (u, v) coordinates of the 4096x1024 4:1 panorama
 const HOTSPOTS = [
   {
     id: 'envelope',
-    u: 0.775,
-    v: 0.77,
+    u: 0.878,
+    v: 0.74,
     getLabel: () => (roomState.envelopeOpened ? 'Letter (Read)' : 'Sealed Envelope'),
     isDone: () => roomState.envelopeOpened,
     onTap: () => {
@@ -106,8 +106,8 @@ const HOTSPOTS = [
   },
   {
     id: 'clock',
-    u: 0.464,
-    v: 0.43,
+    u: 0.476,
+    v: 0.44,
     getLabel: () =>
       roomState.hasKey
         ? 'Clock (Empty)'
@@ -180,8 +180,8 @@ const HOTSPOTS = [
   },
   {
     id: 'painting',
-    u: 0.178,
-    v: 0.28,
+    u: 0.212,
+    v: 0.30,
     getLabel: () => (roomState.paintingSwung ? 'Painting (Checked)' : 'Ship Painting'),
     isDone: () => roomState.paintingSwung,
     onTap: () => {
@@ -207,8 +207,8 @@ const HOTSPOTS = [
   },
   {
     id: 'door',
-    u: 0.622,
-    v: 0.52,
+    u: 0.635,
+    v: 0.50,
     getLabel: () => (roomState.doorUnlocked ? 'Exit Door (Unlocked!)' : 'Locked Exit Door'),
     isDone: () => roomState.doorUnlocked,
     onTap: () => {
@@ -388,15 +388,15 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-// Offscreen 2D canvas sized to power-of-two (2048x512) for 100% WebGL 1.0 REPEAT compatibility
+// Offscreen 2D canvas sized to exact power-of-two 4096x1024 for 4K sharpness + WebGL 1.0 REPEAT
 const offCanvas = document.createElement('canvas');
 const offCtx = offCanvas.getContext('2d');
 let baseImage = null;
 
 function redrawRoomTexture() {
   if (!baseImage) return;
-  offCanvas.width = 2048;
-  offCanvas.height = 512;
+  offCanvas.width = 4096;
+  offCanvas.height = 1024;
   offCtx.drawImage(baseImage, 0, 0, offCanvas.width, offCanvas.height);
 
   const w = offCanvas.width;
@@ -404,60 +404,57 @@ function redrawRoomTexture() {
 
   // Visual state feedback directly on the cylinder surface
   if (roomState.clockOpened) {
-    // Darkened open pendulum/face recess + brass key gleam if not yet taken
-    const cx = 0.464 * w;
-    const cy = 0.365 * h;
+    const cx = 0.476 * w;
+    const cy = 0.375 * h;
     offCtx.save();
     offCtx.fillStyle = 'rgba(8, 10, 14, 0.72)';
     offCtx.beginPath();
-    offCtx.arc(cx, cy, 24, 0, TWO_PI);
+    offCtx.arc(cx, cy, 46, 0, TWO_PI);
     offCtx.fill();
     offCtx.strokeStyle = '#d4af5a';
-    offCtx.lineWidth = 3;
+    offCtx.lineWidth = 5;
     offCtx.stroke();
     if (!roomState.hasKey) {
       offCtx.fillStyle = '#fbbf24';
       offCtx.beginPath();
-      offCtx.arc(cx, cy - 6, 6, 0, TWO_PI);
+      offCtx.arc(cx, cy - 12, 12, 0, TWO_PI);
       offCtx.fill();
-      offCtx.fillRect(cx - 2, cy, 4, 16);
-      offCtx.fillRect(cx + 2, cy + 9, 5, 3);
+      offCtx.fillRect(cx - 4, cy, 8, 30);
+      offCtx.fillRect(cx + 4, cy + 16, 10, 6);
     }
     offCtx.restore();
   }
 
   if (roomState.envelopeOpened) {
-    // Subtle unfolded cream paper resting over the envelope on West desk
-    const ex = 0.775 * w;
-    const ey = 0.77 * h;
+    const ex = 0.878 * w;
+    const ey = 0.74 * h;
     offCtx.save();
     offCtx.translate(ex, ey);
     offCtx.rotate(-0.08);
     offCtx.fillStyle = '#f7efdc';
-    offCtx.fillRect(-34, -22, 68, 34);
+    offCtx.fillRect(-62, -40, 124, 62);
     offCtx.strokeStyle = '#334155';
-    offCtx.lineWidth = 1.5;
+    offCtx.lineWidth = 3;
     offCtx.beginPath();
-    offCtx.moveTo(-24, -12);
-    offCtx.lineTo(22, -12);
-    offCtx.moveTo(-24, -4);
-    offCtx.lineTo(18, -4);
-    offCtx.moveTo(-24, 4);
-    offCtx.lineTo(10, 4);
+    offCtx.moveTo(-44, -22);
+    offCtx.lineTo(40, -22);
+    offCtx.moveTo(-44, -8);
+    offCtx.lineTo(32, -8);
+    offCtx.moveTo(-44, 6);
+    offCtx.lineTo(18, 6);
     offCtx.stroke();
     offCtx.restore();
   }
 
   if (roomState.doorUnlocked) {
-    // Warm amber light cracking along the unlocked South door edge
-    const dx = 0.654 * w;
+    const dx = 0.666 * w;
     offCtx.save();
-    const grad = offCtx.createLinearGradient(dx - 8, 0, dx + 8, 0);
+    const grad = offCtx.createLinearGradient(dx - 16, 0, dx + 16, 0);
     grad.addColorStop(0, 'rgba(255, 214, 120, 0)');
     grad.addColorStop(0.5, 'rgba(255, 224, 140, 0.85)');
     grad.addColorStop(1, 'rgba(255, 214, 120, 0)');
     offCtx.fillStyle = grad;
-    offCtx.fillRect(dx - 8, 0.28 * h, 16, 0.58 * h);
+    offCtx.fillRect(dx - 16, 0.28 * h, 32, 0.58 * h);
     offCtx.restore();
   }
 
@@ -470,7 +467,7 @@ img.onload = () => {
   baseImage = img;
   redrawRoomTexture();
 };
-img.src = './assets/study-360.webp';
+img.src = './assets/study-360-4k.webp';
 
 // --- Controls: Swipe 360° with Inertia, Pinch-to-Zoom, Wheel Zoom ---
 function clamp(v, min, max) {
